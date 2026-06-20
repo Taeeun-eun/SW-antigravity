@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고려대학교 도서관 - 자료 추가 구입 신청</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="logo-area" onclick="app.navigate('home')">
+        <!-- 고려대학교 도서관 모사 로고 -->
+        <span class="ku-emblem"></span>
+        <div class="logo-text">
+          <h1>KOREA UNIVERSITY</h1>
+          <h2>도서관 / 학술정보관</h2>
+        </div>
+      </div>
+      
+      <!-- GNB (메뉴 모사) -->
+      <nav class="gnb">
+        <ul>
+          <li id="gnb-search" class="active" onclick="app.navigate('home')">자료검색</li>
+          <li id="gnb-status" onclick="app.handleStatusNav()">신청·예약</li>
+          <li>이용안내</li>
+          <li>도서관 소개</li>
+        </ul>
+      </nav>
+
+      <!-- Utility (로그인/로그아웃 및 세션 타이머) -->
+      <div class="utility-menu">
+        <!-- 로그아웃 상태일 때 -->
+        <div id="logged-out-utility" class="util-group">
+          <button class="btn-text" onclick="app.navigate('login')">로그인</button>
+          <span class="divider">|</span>
+          <button class="btn-text">KUPID</button>
+        </div>
+        <!-- 로그인 상태일 때 -->
+        <div id="logged-in-utility" class="util-group" style="display: none;">
+          <span class="user-greeting"><strong id="user-display-name">홍길동</strong> 님</span>
+          <span class="divider">|</span>
+          <span class="session-timer-container">
+            <svg class="timer-icon" viewBox="0 0 24 24" width="14" height="14">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" />
+              <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+            </svg>
+            <span id="session-timer">20:00</span>
+            <button class="btn-extend" onclick="app.extendSession()" title="세션 연장">연장</button>
+          </span>
+          <span class="divider">|</span>
+          <button class="btn-text btn-logout" onclick="app.logout()">로그아웃</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER (SPA Views) -->
+  <main class="content-container">
+
+    <!-- VIEW 1: HOME & SEARCH VIEW -->
+    <section id="view-home" class="spa-view">
+      <div class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h3>KOREA UNIVERSITY LIBRARY</h3>
+          <p>지식의 전당, 고려대학교 도서관에서 원하는 자료를 검색해보세요.</p>
+          
+          <!-- 검색창 및 탭 -->
+          <div class="search-box-wrapper">
+            <div class="search-tabs">
+              <button class="tab-item active">통합검색</button>
+              <button class="tab-item">소장자료</button>
+              <button class="tab-item">전자도서</button>
+              <button class="tab-item">학술지</button>
+            </div>
+            <div class="search-input-group">
+              <input type="text" id="search-input" placeholder="도서명, 저자, 출판사, ISBN 등으로 검색" onkeydown="if(event.key==='Enter') app.performSearch()">
+              <button class="btn-search" onclick="app.performSearch()">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                검색
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 추천/인기 자료 목록 -->
+      <div class="recommend-section">
+        <h3 class="section-title">인기 소장 도서 및 추천 자료</h3>
+        <div class="book-grid">
+          <div class="book-card" onclick="app.selectBook('9791162243663')">
+            <div class="book-cover color-1">
+              <span class="cover-text">Clean Code</span>
+            </div>
+            <div class="book-info">
+              <span class="tag tag-available">소장중</span>
+              <h4 class="book-title">클린 코드 (Clean Code)</h4>
+              <p class="book-meta">로버트 C. 마틴 | 인사이트 | 2013</p>
+            </div>
+          </div>
+          
+          <div class="book-card" onclick="app.selectBook('9788966263158')">
+            <div class="book-cover color-2">
+              <span class="cover-text">Refactoring</span>
+            </div>
+            <div class="book-info">
+              <span class="tag tag-available">소장중</span>
+              <h4 class="book-title">리팩터링 2판</h4>
+              <p class="book-meta">마틴 파울러 | 한빛미디어 | 2020</p>
+            </div>
+          </div>
+
+          <div class="book-card" onclick="app.selectBook('9791162543030')">
+            <div class="book-cover color-3">
+              <span class="cover-text">AI Era</span>
+            </div>
+            <div class="book-info">
+              <span class="tag tag-unavailable">미소장</span>
+              <h4 class="book-title">생성형 AI 시대의 미래 비즈니스</h4>
+              <p class="book-meta">이태은 | 고려대학교출판문화원 | 2026</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 직접 신청 이동 프로모션 배너 (신규 요구사항 반영) -->
+        <div class="manual-request-promo-card" onclick="app.handleManualRequestBtn()">
+          <div class="promo-icon">📝</div>
+          <div class="promo-text">
+            <h4>원하는 자료가 도서관에 없으신가요?</h4>
+            <p>도서관 소장 여부와 상관없이, 찾으시는 도서의 서지정보를 직접 입력하여 추가 구입 및 배치를 신청할 수 있습니다. <strong>[희망도서 직접 신청하러 가기 &gt;]</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SEARCH RESULTS VIEW -->
+    <section id="view-results" class="spa-view" style="display: none;">
+      <div class="breadcrumb">
+        <span onclick="app.navigate('home')">홈</span> &gt; <span>자료검색</span> &gt; <span class="active">검색결과</span>
+      </div>
+
+      <div class="results-header">
+        <h2>검색 결과 <span id="results-count" class="highlight-text">0</span>건</h2>
+        <button class="btn-secondary" onclick="app.navigate('home')">다시 검색</button>
+      </div>
+
+      <!-- 결과 목록 테이블 (기존 도서관 스타일 모사) -->
+      <div class="table-wrapper">
+        <table class="ku-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;">번호</th>
+              <th style="width: 80px;">자료유형</th>
+              <th>서명 / 저자 / 발행사항</th>
+              <th style="width: 150px;">청구기호</th>
+              <th style="width: 150px;">소장위치</th>
+              <th style="width: 120px;">상태</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <!-- JS에서 동적 주입 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 검색 결과 없을 때 직접 신청 안내 배너 (신규 요구사항 반영) -->
+      <div id="search-failed-banner" class="alert-banner warning-banner" style="display: none; margin-top: 20px;">
+        <div class="banner-icon">🔍</div>
+        <div class="banner-content">
+          <h4>찾으시는 도서가 검색 결과에 존재하지 않습니까?</h4>
+          <p>고려대학교 도서관에 소장되어 있지 않은 자료라도 직접 서지 정보를 기입하여 신규 구입 신청을 할 수 있습니다.</p>
+          <button class="btn-primary" onclick="app.handleManualRequestBtn()">희망도서 직접 입력하여 신청하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BOOK DETAIL VIEW -->
+    <section id="view-detail" class="spa-view" style="display: none;">
+      <div class="breadcrumb">
+        <span onclick="app.navigate('home')">홈</span> &gt; <span onclick="app.navigate('results')">검색결과</span> &gt; <span class="active">도서상세</span>
+      </div>
+
+      <div class="detail-container">
+        <!-- 도서 상세 타이틀 및 서지 정보 테이블 -->
+        <div class="book-detail-main">
+          <div class="detail-header">
+            <span class="book-type-badge">단행본</span>
+            <h2 id="detail-title">도서 제목</h2>
+            <p id="detail-author-pub">저자 | 출판사 | 발행년도</p>
+          </div>
+
+          <table class="detail-info-table">
+            <tbody>
+              <tr>
+                <th>자료유형</th>
+                <td>단행본</td>
+                <th>ISBN</th>
+                <td id="detail-isbn">978XXXXXXXXXX</td>
+              </tr>
+              <tr>
+                <th>발행사항</th>
+                <td id="detail-pub-info">출판사, 발행년도</td>
+                <th>형태사항</th>
+                <td>512 p. : 삽도 ; 24 cm</td>
+              </tr>
+              <tr>
+                <th>청구기호</th>
+                <td id="detail-call-number">005.133 마78ㅋ</td>
+                <th>언어</th>
+                <td>한국어</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 소장 사항 정보 영역 (기존 스타일 모사) -->
+        <div class="holdings-section">
+          <h3>소장 정보 (Holdings)</h3>
+          <div class="table-wrapper">
+            <table class="holdings-table">
+              <thead>
+                <tr>
+                  <th>소장기관 / 캠퍼스</th>
+                  <th>도서관 / 자료실</th>
+                  <th>청구기호</th>
+                  <th>대출가능상태</th>
+                  <th>추가구입신청</th>
+                </tr>
+              </thead>
+              <tbody id="holdings-tbody">
+                <!-- JS에서 동적 주입 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 신청 알림 배너 (도서가 소장되어 있지 않을 경우 표시) -->
+        <div id="no-holdings-banner" class="alert-banner warning-banner" style="display: none;">
+          <div class="banner-icon">⚠️</div>
+          <div class="banner-content">
+            <h4>본 자료는 고려대학교 도서관에 소장되어 있지 않습니다.</h4>
+            <p>서지 정보가 도서관에 기록되어 있지 않은 미소장 도서입니다. 아래 버튼을 눌러 서지 정보를 신청서로 이전하고 신규 구입 신청을 완료하세요.</p>
+            <button class="btn-primary" id="btn-detail-manual-req" onclick="app.handleManualRequestWithDataBtn()">본 도서 서지정보로 직접 구입 신청</button>
+            <button class="btn-secondary" onclick="app.redirectToLegacyRequest()" style="margin-left: 10px;">기존 일반 희망도서 신청 사이트로 이동</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: LOGIN VIEW (KUPID Single Sign-On 모사) -->
+    <section id="view-login" class="spa-view" style="display: none;">
+      <div class="login-wrapper">
+        <div class="login-box">
+          <div class="login-header">
+            <span class="kupid-logo"></span>
+            <h3>KOREA UNIVERSITY</h3>
+            <p>고려대학교 싱글사인온 (KUPID SSO)</p>
+          </div>
+          
+          <div id="login-error-alert" class="login-error" style="display: none;">
+            학번/사번 또는 비밀번호가 올바르지 않습니다. 다시 시도해 주세요.
+          </div>
+
+          <form id="login-form" onsubmit="event.preventDefault(); app.performLogin();">
+            <div class="form-group">
+              <label for="login-id" class="sr-only">학번/사번</label>
+              <input type="text" id="login-id" class="login-input" placeholder="학번 또는 사번 입력" required>
+            </div>
+            <div class="form-group">
+              <label for="login-pw" class="sr-only">비밀번호</label>
+              <input type="password" id="login-pw" class="login-input" placeholder="비밀번호 입력" required>
+            </div>
+            <div class="login-options">
+              <label class="chk-container">
+                <input type="checkbox"> 로그인 상태 유지
+              </label>
+              <a href="#" class="btn-link">아이디/비밀번호 찾기</a>
+            </div>
+            <button type="submit" class="btn-login">로그인</button>
+          </form>
+
+          <div class="login-footer-tip">
+            <p>💡 <strong>데모 로그인 팁:</strong> 아무 ID와 패스워드를 입력하여도 로그인이 승인됩니다. (시뮬레이터에서 로그인 성공/실패 여부를 조정할 수 있습니다.)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PURCHASE INPUT FORM VIEW (purchase-input 양식 모사) -->
+    <section id="view-form" class="spa-view" style="display: none;">
+      <div class="breadcrumb">
+        <span onclick="app.navigate('home')">홈</span> &gt; <span>나의 공간</span> &gt; <span>도서구입신청</span> &gt; <span class="active">자료추가배치신청</span>
+      </div>
+
+      <div class="form-container">
+        <div class="form-title-area">
+          <h2 id="form-main-title">자료 추가 구입(배치) 신청서</h2>
+          <p>도서관에 이미 소장되어 있는 도서의 서지정보를 활용하거나, 신규 구입하고자 하는 희망 도서의 서지정보를 기입합니다.</p>
+        </div>
+
+        <!-- API 호출 중 로더 (모의 API 시뮬레이션용) -->
+        <div id="api-loader" class="loader-overlay" style="display: none;">
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <p>도서관 서지 정보 API 서버에서 데이터를 가져오는 중입니다...</p>
+          </div>
+        </div>
+
+        <!-- API 실패 안내 메시지 (기존 PRD의 API 실패 조건) -->
+        <div id="api-failed-banner" class="alert-banner warning-banner" style="display: none;">
+          <div class="banner-icon">❌</div>
+          <div class="banner-content">
+            <h4>서지 정보 API 호출에 실패하였습니다.</h4>
+            <p>자동 기입이 진행되지 않으므로, 아래 폼에서 필수 서지 정보를 직접 입력해 주시기 바랍니다.</p>
+          </div>
+        </div>
+
+        <!-- 수동 입력 전용 배너 (신규 요구사항 반영) -->
+        <div id="manual-mode-banner" class="alert-banner info-banner" style="display: none; background-color: #E6F4EA; border: 1px solid #C2E7CB;">
+          <div class="banner-icon" style="color: var(--success-color);">✍️</div>
+          <div class="banner-content">
+            <h4 style="color: var(--success-color);">직접 서지 입력(희망 도서 신청) 모드</h4>
+            <p style="color: var(--text-dark);">찾으시는 도서가 소장되어 있지 않은 희망 도서입니다. 아래 양식에 도서명, 저자, 출판사, ISBN 등을 직접 타이핑하여 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <form id="purchase-form" onsubmit="event.preventDefault(); app.submitRequestForm();">
+          <div class="form-section">
+            <h3>자료 정보</h3>
+            <table class="legacy-form-table">
+              <tbody>
+                <tr>
+                  <th><label for="form-type">자료구분 <span class="required">*</span></label></th>
+                  <td>
+                    <select id="form-type" class="form-input short-input" required>
+                      <option value="국내도서" selected>국내도서</option>
+                      <option value="국외도서">국외도서</option>
+                      <option value="비도서">비도서</option>
+                      <option value="연속간행물">연속간행물</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th><label for="form-isbn">ISBN <span class="required">*</span></label></th>
+                  <td>
+                    <input type="text" id="form-isbn" class="form-input" placeholder="ISBN 기입 (예: 9788966263158)" required>
+                    <span class="field-desc">대시(-) 없이 숫자만 입력하세요.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th><label for="form-title">도서명(서명) <span class="required">*</span></label></th>
+                  <td>
+                    <input type="text" id="form-title" class="form-input long-input" placeholder="도서명 기입" required>
+                  </td>
+                </tr>
+                <tr>
+                  <th><label for="form-author">저자명 <span class="required">*</span></label></th>
+                  <td>
+                    <input type="text" id="form-author" class="form-input long-input" placeholder="저자명 기입" required>
+                  </td>
+                </tr>
+                <tr>
+                  <th><label for="form-publisher">출판사(발행처) <span class="required">*</span></label></th>
+                  <td>
+                    <input type="text" id="form-publisher" class="form-input" placeholder="출판사 기입" required>
+                  </td>
+                </tr>
+                <tr>
+                  <th><label for="form-pub-year">발행년도 <span class="required">*</span></label></th>
+                  <td>
+                    <input type="text" id="form-pub-year" class="form-input short-input" placeholder="YYYY" maxlength="4" required>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="form-section">
+            <h3>신청 정보</h3>
+            <table class="legacy-form-table">
+              <tbody>
+                <tr>
+                  <th><label for="form-qty">신청 희망 수량 <span class="required">*</span></label></th>
+                  <td>
+                    <div class="qty-selector">
+                      <button type="button" class="btn-qty" onclick="app.changeQty(-1)">-</button>
+                      <input type="text" id="form-qty" class="form-input qty-input" value="1" readonly required>
+                      <button type="button" class="btn-qty" onclick="app.changeQty(1)">+</button>
+                    </div>
+                    <span class="field-desc">기본 수량은 1권입니다.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th>희망 비치 도서관 <span class="required">*</span></th>
+                  <td>
+                    <div class="radio-group">
+                      <label class="radio-container">
+                        <input type="radio" name="target-lib" value="중앙도서관" checked>
+                        <span class="radio-checkmark"></span>
+                        중앙도서관
+                      </label>
+                      <label class="radio-container">
+                        <input type="radio" name="target-lib" value="과학도서관">
+                        <span class="radio-checkmark"></span>
+                        과학도서관
+                      </label>
+                      <label class="radio-container">
+                        <input type="radio" name="target-lib" value="학술정보관">
+                        <span class="radio-checkmark"></span>
+                        학술정보관
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th><label for="form-remarks">비고 (선택)</label></th>
+                  <td>
+                    <textarea id="form-remarks" class="form-textarea" placeholder="추가 전달사항이 있다면 기재해 주세요. (예: 분실도서 신속 충원 요망, 대출 대기가 길어 추가 배치 희망 등)"></textarea>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary btn-submit">신청하기</button>
+            <button type="button" class="btn-secondary" onclick="app.cancelForm()">취소</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 6: COMPLETE / CONFIRMATION VIEW -->
+    <section id="view-confirm" class="spa-view" style="display: none;">
+      <div class="confirm-container">
+        <div class="success-icon-wrapper">
+          <svg viewBox="0 0 52 52" class="checkmark">
+            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+            <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+          </svg>
+        </div>
+
+        <h2>추가 구입 신청 완료</h2>
+        <p class="complete-lead">선택하신 도서의 추가 구입 신청이 성공적으로 접수되었습니다.</p>
+
+        <!-- 요약 정보 테이블 -->
+        <div class="summary-box">
+          <h3>신청 자료 요약</h3>
+          <table class="summary-table">
+            <tbody>
+              <tr>
+                <th>도서명</th>
+                <td id="summary-title" class="strong-text">클린 코드</td>
+              </tr>
+              <tr>
+                <th>저자 / 출판사</th>
+                <td id="summary-author-pub">로버트 C. 마틴 | 인사이트</td>
+              </tr>
+              <tr>
+                <th>신청 수량</th>
+                <td><span id="summary-qty" class="highlight-text">1</span> 권</td>
+              </tr>
+              <tr>
+                <th>비치 희망처</th>
+                <td id="summary-lib" class="strong-text">중앙도서관</td>
+              </tr>
+              <tr>
+                <th>신청 일시</th>
+                <td id="summary-date">2026.06.05 10:30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 안내 사항 -->
+        <div class="notification-box">
+          <h4>💡 처리 예상 기간 및 알림 안내</h4>
+          <ul>
+            <li>이미 소장된 도서 정보를 기반으로 하므로 평균 약 <strong>2~3주</strong>의 구입/정리 처리 기간이 소요됩니다.</li>
+            <li>신청 내역과 처리 단계는 상단 GNB의 <strong>신청·예약</strong> 메뉴에서 실시간 조회하실 수 있습니다.</li>
+            <li>도서가 도서관 서가에 비치되면 SMS 및 이메일로 알림이 자동 발송됩니다.</li>
+          </ul>
+        </div>
+
+        <div class="form-actions" style="justify-content: center; margin-top: 30px;">
+          <button class="btn-primary" onclick="app.handleStatusNav()">나의 신청 현황 확인</button>
+          <button class="btn-secondary" onclick="app.navigate('home')">도서관 홈으로 이동</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: REQUEST STATUS VIEW (신청 현황 조회) -->
+    <section id="view-status" class="spa-view" style="display: none;">
+      <div class="breadcrumb">
+        <span onclick="app.navigate('home')">홈</span> &gt; <span>나의 공간</span> &gt; <span class="active">신청·예약 현황</span>
+      </div>
+
+      <div class="results-header">
+        <h2>도서 신청·예약 현황 (<span id="user-status-name">홍길동</span>님)</h2>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="app.navigate('home')">추가 도서 신청하기</button>
+        </div>
+      </div>
+
+      <!-- 신청 현황 테이블 -->
+      <div class="table-wrapper">
+        <table class="ku-table">
+          <thead>
+            <tr>
+              <th style="width: 60px; text-align: center;">번호</th>
+              <th style="width: 110px; text-align: center;">자료구분</th>
+              <th>도서 정보 (도서명 / 저자 / 출판사 / ISBN)</th>
+              <th style="width: 140px;">희망비치도서관</th>
+              <th style="width: 80px; text-align: center;">수량</th>
+              <th style="width: 150px;">신청일시</th>
+              <th style="width: 120px; text-align: center;">처리상태</th>
+            </tr>
+          </thead>
+          <tbody id="status-tbody">
+            <!-- JS에서 동적 주입 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notification-box" style="margin-top: 25px;">
+        <h4>📋 도서 신청 처리 단계 안내</h4>
+        <ul style="padding-left: 20px; font-size: 13px; color: var(--text-muted);">
+          <li><strong>신청접수</strong>: 사용자 신청서가 성공적으로 서버에 도달하였으며, 도서관 담당자가 추가 배치 적격성을 확인하고 있습니다.</li>
+          <li><strong>심사중/구입중</strong>: 대출 이력 및 배치 공간 등을 검토하여 신규 구매 발주가 진행 중인 단계입니다.</li>
+          <li><strong>정리중</strong>: 실물 도서가 도서관에 도착하여 바코드/RFID 부착, 청구기호 부착 및 대출 시스템 등록 작업을 진행하고 있습니다.</li>
+          <li><strong>비치완료</strong>: 지정 도서관 서가에 정상 비치되어 대출 및 열람이 가능한 상태입니다. 신청자에게 SMS 및 이메일 알림이 발송되었습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <span class="ku-emblem gray-emblem"></span>
+        <span>고려대학교 도서관</span>
+      </div>
+      <div class="footer-info">
+        <p>[02841] 서울시 성북구 안암로 145 고려대학교 도서관 | Tel: 02-3290-1492</p>
+        <p>Copyright © Korea University Library. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ========================================== -->
+  <!-- SIMULATION CONTROLLER (시뮬레이션 대시보드) -->
+  <!-- ========================================== -->
+  <div id="sim-panel" class="simulation-panel">
+    <div class="sim-header" onclick="app.toggleSimPanel()">
+      <span class="sim-indicator-active"></span>
+      <h3>🛠️ 프로토타입 시뮬레이터</h3>
+      <span id="sim-arrow" class="arrow-up"></span>
+    </div>
+    <div class="sim-content">
+      <div class="sim-group">
+        <h4>🔒 로그인 테스트 제어</h4>
+        <div class="sim-buttons">
+          <button class="btn-sim" onclick="app.simToggleLogin()">로그인 상태 강제 전환</button>
+          <button class="btn-sim sim-red" onclick="app.simTriggerTimeout()">즉시 세션 만료 (20분 종료)</button>
+        </div>
+        <p class="sim-desc">현재 로그인 상태: <strong id="sim-login-status" class="status-off">로그아웃됨</strong></p>
+      </div>
+
+      <div class="sim-group">
+        <h4>🌐 API 호출 환경 설정</h4>
+        <div class="sim-switch-group">
+          <label class="switch-container">
+            <input type="checkbox" id="sim-api-success" checked>
+            <span class="switch-slider"></span>
+            서지정보 API 호출 성공 시뮬레이션
+          </label>
+        </div>
+        <p class="sim-desc">성공 시 폼 데이터 자동 입력 및 비활성화, 실패 시 수동 입력 활성화 상태가 됩니다.</p>
+      </div>
+
+      <div class="sim-group">
+        <h4>📚 도서 소장 현황 제어 (상세 페이지 확인용)</h4>
+        <div class="sim-buttons">
+          <button class="btn-sim" onclick="app.simSetBookOwned(true)">선택 도서 소장 수량 1개로 설정</button>
+          <button class="btn-sim" onclick="app.simSetBookOwned(false)">선택 도서 소장 수량 0개로 설정 (미소장)</button>
+        </div>
+        <p class="sim-desc">미소장 시 '추가 구입 신청' 버튼 대신 '미소장 안내 배너 및 이동 경로'가 노출됩니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
